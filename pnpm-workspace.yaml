@@ -2,6 +2,9 @@ ignoredBuiltDependencies:
   - '@vaadin/vaadin-usage-statistics'
 
 minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - nodecg@2.8.1
 
 onlyBuiltDependencies:
   - better-sqlite3
+  - esbuild
