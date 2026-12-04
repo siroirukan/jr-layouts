@@ -15,8 +15,12 @@ export interface Configschema {
 		voiceChannelId?: string;
 		screenshotChannelId?: string;
 	};
-	googleApiKey: string;
-	spreadsheetId: string;
+	googleApiKey?: string;
+	spreadsheetId?: string;
+	/**
+	 * RTA archive schedule API URL (e.g. https://example.com/api/nodecg/series/event?key=...). When set, the games list is read from here instead of the spreadsheet.
+	 */
+	scheduleUrl?: string;
 	twitch?: {
 		channel: string;
 		clientId: string;

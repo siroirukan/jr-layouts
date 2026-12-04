@@ -28,6 +28,10 @@
 		"spreadsheetId": {
 			"type": "string"
 		},
+		"scheduleUrl": {
+			"type": "string",
+			"description": "RTA archive schedule API URL (e.g. https://example.com/api/nodecg/series/event?key=...). When set, the games list is read from here instead of the spreadsheet."
+		},
 		"twitch": {
 			"type": "object",
 			"properties": {
@@ -50,6 +54,6 @@
 			}
 		}
 	},
-	"required": ["googleApiKey", "spreadsheetId"],
+	"required": [],
 	"additionalProperties": false
 }
