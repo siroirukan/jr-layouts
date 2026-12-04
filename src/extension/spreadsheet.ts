@@ -15,13 +15,45 @@ export const setupSpreadsheet = async (nodecg: NodeCG) => {
 	const config: BundleConfig = nodecg.bundleConfig;
 	const GOOGLE_API_KEY = config.googleApiKey;
 	const SPREADSHEET_ID = config.spreadsheetId;
+	const SCHEDULE_URL = config.scheduleUrl;
 	const spreadsheetRep = nodecg.Replicant("spreadsheet", {
 		defaultValue: [],
 	});
 	const gameIdsRep = nodecg.Replicant("game-ids");
 	const sheets = google.sheets({version: "v4", auth: GOOGLE_API_KEY});
 
+	// Read the games list from the RTA archive schedule API.
+	// It returns the same shape as the games sheet: [{title, category, platform}]
+	const fetchArchiveSchedule = async (url: string) => {
+		const res = await fetch(url, {signal: AbortSignal.timeout(8000)});
+		if (!res.ok) {
+			throw new Error(`Schedule API responded ${res.status}`);
+		}
+		const body: unknown = await res.json();
+		if (!Array.isArray(body)) {
+			throw new Error("Schedule API did not return an array");
+		}
+		const str = (v: unknown) => (typeof v === "string" ? v : "");
+		spreadsheetRep.value = body
+			.map((g: Record<string, unknown>) => ({
+				title: str(g["title"]),
+				category: str(g["category"]),
+				platform: str(g["platform"]),
+				commentators: str(g["commentators"]),
+			}))
+			.filter((game) => game.title);
+	};
+
 	const fetchSpreadsheet = async () => {
+		if (SCHEDULE_URL) {
+			await fetchArchiveSchedule(SCHEDULE_URL);
+			return;
+		}
+		if (!GOOGLE_API_KEY || !SPREADSHEET_ID) {
+			throw new Error(
+				"Set scheduleUrl, or googleApiKey and spreadsheetId, in the bundle config",
+			);
+		}
 		const res = await sheets.spreadsheets.values.batchGet({
 			spreadsheetId: SPREADSHEET_ID,
 			ranges: ["games!A:C"],
@@ -68,7 +100,7 @@ export const setupSpreadsheet = async (nodecg: NodeCG) => {
 	}, UPDATE_INTERVAL);
 
 	const gameIdSheetId = config.twitchGameIdMapSheetId;
-	if (gameIdSheetId) {
+	if (gameIdSheetId && GOOGLE_API_KEY) {
 		const fetchGameIdSheet = async () => {
 			const res = await sheets.spreadsheets.values.batchGet({
 				spreadsheetId: gameIdSheetId,
