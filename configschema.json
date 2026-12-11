@@ -30,7 +30,11 @@
 		},
 		"scheduleUrl": {
 			"type": "string",
-			"description": "RTA archive schedule API URL (e.g. https://example.com/api/nodecg/series/event?key=...). When set, the games list is read from here instead of the spreadsheet."
+			"description": "RTA archive schedule API URL (e.g. https://example.com/api/nodecg/jr). When set, the games list is read from here instead of the spreadsheet."
+		},
+		"scheduleKey": {
+			"type": "string",
+			"description": "Key for the RTA archive schedule API. Sent as an Authorization: Bearer header, not in the URL. A ?key= left in scheduleUrl is moved to this header."
 		},
 		"twitch": {
 			"type": "object",
