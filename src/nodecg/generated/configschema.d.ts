@@ -18,9 +18,13 @@ export interface Configschema {
 	googleApiKey?: string;
 	spreadsheetId?: string;
 	/**
-	 * RTA archive schedule API URL (e.g. https://example.com/api/nodecg/series/event?key=...). When set, the games list is read from here instead of the spreadsheet.
+	 * RTA archive schedule API URL (e.g. https://example.com/api/nodecg/jr). When set, the games list is read from here instead of the spreadsheet.
 	 */
 	scheduleUrl?: string;
+	/**
+	 * Key for the RTA archive schedule API. Sent as an Authorization: Bearer header, not in the URL. A ?key= left in scheduleUrl is moved to this header.
+	 */
+	scheduleKey?: string;
 	twitch?: {
 		channel: string;
 		clientId: string;

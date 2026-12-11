@@ -16,6 +16,7 @@ export const setupSpreadsheet = async (nodecg: NodeCG) => {
 	const GOOGLE_API_KEY = config.googleApiKey;
 	const SPREADSHEET_ID = config.spreadsheetId;
 	const SCHEDULE_URL = config.scheduleUrl;
+	const SCHEDULE_KEY = config.scheduleKey;
 	const spreadsheetRep = nodecg.Replicant("spreadsheet", {
 		defaultValue: [],
 	});
@@ -24,8 +25,23 @@ export const setupSpreadsheet = async (nodecg: NodeCG) => {
 
 	// Read the games list from the RTA archive schedule API.
 	// It returns the same shape as the games sheet: [{title, category, platform}]
-	const fetchArchiveSchedule = async (url: string) => {
-		const res = await fetch(url, {signal: AbortSignal.timeout(8000)});
+	// The key goes in an Authorization header, never in the URL (URLs end up in access logs).
+	// A ?key= left in scheduleUrl from the old setup is moved to the header.
+	const archiveRequest = (raw: string) => {
+		const url = new URL(raw);
+		const key = SCHEDULE_KEY ?? url.searchParams.get("key");
+		url.searchParams.delete("key");
+		const headers: Record<string, string> = key
+			? {Authorization: `Bearer ${key}`}
+			: {};
+		return {url: url.toString(), headers};
+	};
+	const fetchArchiveSchedule = async (raw: string) => {
+		const {url, headers} = archiveRequest(raw);
+		const res = await fetch(url, {
+			headers,
+			signal: AbortSignal.timeout(8000),
+		});
 		if (!res.ok) {
 			throw new Error(`Schedule API responded ${res.status}`);
 		}
